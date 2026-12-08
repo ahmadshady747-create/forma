@@ -1,6 +1,6 @@
 # Forma
 
-**A ~1.7 MB native / ~0.8 MB WASM pure-Rust headless 3D polyhedral modeling engine built for AI agents — CLI, WASM, and MCP server.**
+**A ~3.0 MB native / ~1.1 MB WASM pure-Rust headless 3D polyhedral modeling engine built for AI agents — CLI, WASM, and MCP server.**
 
 <p align="center">
   <img src="assets/readme_hero.png" alt="Forma — Pure-Rust Rewrite of Headless Blender for AI Agents" width="100%" />
@@ -13,8 +13,8 @@ Forma replaces headless Blender's 3D mesh modeling, boolean, and studio-preview 
 | **Cold-Start Eval + GLB Export** | 1,306.8 ms | **15.3 ms** 8-model suite (`3.9 ms` batch flange) | **~77×–89× faster** |
 | **Completion Tokens (12-model avg)** | 294,661 total | **84,551 total** | **3.49× fewer** (up to **15.5×**) |
 | **Pass Rate (12 models / 9 labs)** | 79.1% (`bpy`) | **95.5% – 100%** | **+16.4 pp** |
-| **Binary / Install Footprint** | 953 MB | **~1.7–1.8 MB** native (**~0.8–0.99 MB** WASM) | **~530× smaller** |
-| **Peak Memory RSS** | 223 MB | **~6–14 MB** (`6.1 MB` macOS / `13.5 MB` Linux) | **~16×–36× less RAM** |
+| **Binary / Install Footprint** | 953 MB | **~3.0 MB** native (**~1.1 MB** WASM) | **~320× smaller** |
+| **Peak Memory RSS** | 223 MB | **~6–14 MB** (`6.1 MB` macOS / `13.5 MB` Linux; measured `13.0 MB` on Linux, flange example) | **~16×–36× less RAM** |
 | **MCP Tool Schema Budget** | — | **900 `o200k` tokens** (4 tools, Native = WASM) | Fused 1-turn `eval+out[]` |
 
 ---
@@ -44,7 +44,7 @@ section(flange, 0.0)
 EOF
 ```
 
-### Option 2 — Build Native Rust Binary (~1.7–1.8 MB)
+### Option 2 — Build Native Rust Binary (~3.0 MB)
 
 ```bash
 git clone https://github.com/wrong-nebula/forma.git
@@ -58,6 +58,8 @@ flange = box(4, 2, 0.4)
 section(flange, 0.0)
 EOF
 ```
+
+For the smallest binary, build with `cargo build --profile min-size` (~2.0 MB; about 2x slower on the kernel benchmarks — see `Cargo.toml`).
 
 <p align="center">
   <img src="assets/readme_quad_views.png" alt="Built-In Pure-Rust 4-View Studio Renders" width="100%" />
@@ -130,7 +132,7 @@ const png = await renderPng(`flange = box(4, 2, 0.4) | cut(cyl(0.5, 1))`, 512);
 
 ## Where Forma Runs (Edge, Cloud, Agent VMs & Air-Gapped Sandboxes)
 
-Because `wasm/forma.wasm` is a **~0.8 MB zero-import WebAssembly module** (zero WASI, zero top-level `node:*` imports) and the static Linux builds are **~1.3 MB LTO `musl` binaries** (no GPU, ~6–14 MB RAM), Forma runs almost anywhere:
+Because `wasm/forma.wasm` is a **~1.1 MB zero-import WebAssembly module** (zero WASI, zero top-level `node:*` imports; measured 1,126,374 bytes for the rebuilt file after `wasm-opt -Oz`) and the static Linux builds are **~2.1 MB LTO `musl` binaries** (measured 2,122,592 bytes for a local static build), Forma runs almost anywhere:
 
 | Environment | Providers / Runtimes | How to Run |
 |---|---|---|

@@ -21,15 +21,34 @@ version = "0.4.5"
 edition = "2021"
 license = "GPL-3.0-or-later"
 
+# [profile.release] is the fast default: opt-level 3 keeps the compute
+# kernel (CSG / BVH / software renderer) at full speed, and [profile.bench]
+# inherits from release, so `cargo bench` measures the same fast build.
+# Symbols are kept so perf / flamegraph and release backtraces stay readable.
+# Size-first distribution builds use [profile.min-size] instead.
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+
+# Small distribution binary (CLI releases, `FROM scratch` images):
+# opt-level "z" trades roughly 2x kernel speed for ~34% smaller size
+# (measured 2026-12-05 on this machine: perf_bench suite 86.85 ms at "z"
+# vs 43.18 ms at 3; render_512px 25.5 ms vs 11.5 ms; CLI 1,986,320 B
+# vs 2,990,296 B, the extra ~0.31 MB over the stripped "z" build being the
+# symbol table that [profile.release] now keeps). Build with
+# `cargo build --profile min-size`.
+[profile.min-size]
+inherits = "release"
+opt-level = "z"
+strip = "symbols"
+
 [profile.wasm-release]
 inherits = "release"
 opt-level = "z"
-lto = true
-codegen-units = 1
 strip = true
 
+# Static musl distribution binary: same size-first flags as min-size, kept
+# as its own profile so existing release scripts keep working.
 [profile.static-release]
-inherits = "release"
-lto = true
-codegen-units = 1
-strip = "symbols"
+inherits = "min-size"

@@ -81,7 +81,14 @@ fn overlap_check_is_near_linear_on_thousands_of_shells() {
     assert_eq!(r2, OverlapCheck::Clear, "jittered grid shells do not overlap");
 
     println!("overlap_check: 8000 slivers {dt_sliver:.3}s, 6000 loose shells {dt_loose:.3}s");
-    let sliver_limit = if cfg!(debug_assertions) { 5.0 } else { 1.0 };
+    // Debug codegen is ~10-13x slower than release here (measured debug,
+    // full-suite runs: 6.63s / 7.12s for the slivers, 0.84s / 1.10s for
+    // the loose shells; release: 0.43s). The debug bounds guard the
+    // near-linear asymptote — a quadratic implementation would take
+    // minutes, not seconds — so they are set with about 2x headroom above
+    // the slowest measured debug time (the loose bound already had ~5x,
+    // so it stays at 5.0s). The release bounds stay tight at 1.0s.
+    let sliver_limit = if cfg!(debug_assertions) { 15.0 } else { 1.0 };
     let loose_limit = if cfg!(debug_assertions) { 5.0 } else { 1.0 };
     assert!(dt_sliver < sliver_limit, "8000 slivers took {dt_sliver:.2}s (limit {sliver_limit:.1}s)");
     assert!(dt_loose < loose_limit, "6000 loose shells took {dt_loose:.2}s (limit {loose_limit:.1}s)");

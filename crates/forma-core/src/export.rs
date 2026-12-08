@@ -1673,9 +1673,16 @@ pub fn write_blend_from_glb_bytes(glb_bytes: &[u8], out: &Path) -> Result<(), St
     let candidates: Vec<String> = match std::env::var("BLENDER_BIN") {
         Ok(v) if !v.trim().is_empty() => vec![v],
         _ => {
-            let mut list = vec!["blender".to_string()];
+            // No `mut`: the macOS candidate is part of the literal on macOS,
+            // so the list never needs a push (avoids an unused-`mut` warning
+            // on non-macOS targets where the push is compiled out).
             #[cfg(target_os = "macos")]
-            list.push("/Applications/Blender.app/Contents/MacOS/Blender".to_string());
+            let list = vec![
+                "blender".to_string(),
+                "/Applications/Blender.app/Contents/MacOS/Blender".to_string(),
+            ];
+            #[cfg(not(target_os = "macos"))]
+            let list = vec!["blender".to_string()];
             list
         }
     };
